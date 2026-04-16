@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WebSocket Scraper Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        #log { white-space: pre-wrap; background:#f6f8fa; padding:10px; border-radius:6px; min-height:120px }
+        .meta { color: #555; font-size: 0.9em }
+    </style>
+</head>
+<body>
+    <h1>WebSocket Scraper Client</h1>
+    <p class="meta">Connects to <strong>ws://localhost:8765</strong> and displays incoming scrape updates.</p>
+
+    <div>
+        <button id="connect">Connect</button>
+        <button id="disconnect" disabled>Disconnect</button>
+    </div>
+
+    <h3>Messages</h3>
+    <div id="log">No messages yet.</div>
+
+    <script>
+        let ws;
+        const logEl = document.getElementById('log');
+        const connectBtn = document.getElementById('connect');
+        const disconnectBtn = document.getElementById('disconnect');
+
+        function log(msg) {
+            const now = new Date().toLocaleTimeString();
+            logEl.textContent = `${now} — ${msg}\n` + logEl.textContent;
+        }
+
+        connectBtn.addEventListener('click', () => {
+            ws = new WebSocket('ws://localhost:8765');
+            ws.onopen = () => {
+                log('WebSocket open');
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+            };
+            ws.onmessage = (ev) => {
+                try {
+                    const msg = JSON.parse(ev.data);
+                    log('Received: ' + JSON.stringify(msg));
+                } catch (e) {
+                    log('Raw: ' + ev.data);
+                }
+            };
+            ws.onclose = () => {
+                log('WebSocket closed');
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+            };
+            ws.onerror = (e) => {
+                log('WebSocket error');
+            };
+        });
+
+        disconnectBtn.addEventListener('click', () => {
+            if (ws) {
+                ws.close();
+            }
+        });
+    </script>
+</body>
+</html>

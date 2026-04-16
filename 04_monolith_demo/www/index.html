@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monolith Demo - WS</title>
+  <style>body{font-family:Arial;margin:30px}#log{background:#f6f8fa;padding:10px;border-radius:6px;min-height:100px}</style>
+</head>
+<body>
+  <h1>Monolith Demo - WebSocket Scraper</h1>
+  <p><a href="/">Back</a></p>
+  <p>Client connects to <strong>ws://localhost:8768</strong></p>
+  <button id="c">Connect</button>
+  <button id="d" disabled>Disconnect</button>
+  <div id="log">No messages yet.</div>
+  <script>
+    let ws;
+    const log=document.getElementById('log');
+    document.getElementById('c').onclick=()=>{
+      ws=new WebSocket('ws://localhost:8768');
+      ws.onopen=()=>{log.textContent='Connected\n'+log.textContent;document.getElementById('c').disabled=true;document.getElementById('d').disabled=false};
+      ws.onmessage=(e)=>{try{const m=JSON.parse(e.data);log.textContent=JSON.stringify(m)+'\n'+log.textContent}catch(err){log.textContent=e.data+'\n'+log.textContent}};
+      ws.onclose=()=>{log.textContent='Closed\n'+log.textContent;document.getElementById('c').disabled=false;document.getElementById('d').disabled=true};
+    };
+    document.getElementById('d').onclick=()=>{if(ws)ws.close()};
+  </script>
+</body>
+</html>
